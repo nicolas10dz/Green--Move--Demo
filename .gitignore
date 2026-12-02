@@ -1,0 +1,25 @@
+# Java / Spring Boot
+backend/target/
+*.class
+
+# Python
+__pycache__/
+*.py[cod]
+ai-agent/venv/
+ai-agent/.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+cloudflare-worker/node_modules/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

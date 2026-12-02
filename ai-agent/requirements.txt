@@ -1,0 +1,18 @@
+# Núcleo de CrewAI
+crewai>=0.121.0
+
+# Herramientas y soporte MCP
+crewai-tools[mcp]>=0.36.0
+
+# Variables de entorno
+python-dotenv>=1.0.0
+
+# Validación de datos
+pydantic>=2.7.0
+
+# API para comunicación con Angular
+fastapi
+uvicorn[standard]
+
+# Cliente HTTP para consumir Spring Boot
+httpx
