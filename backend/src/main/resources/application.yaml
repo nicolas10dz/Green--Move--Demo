@@ -17,3 +17,14 @@ spring:
 
 server:
   port: 8080
+
+security:
+  jwt:
+    # Llave en Base64 (mínimo 32 bytes). Generar con: openssl rand -base64 32
+    secret-key: ${JWT_SECRET}
+    # Duración del token en milisegundos (600000 = 10 minutos)
+    token-expiration: ${JWT_EXPIRATION_MS:600000}
+
+app:
+  cors:
+    allowed-origin: ${FRONTEND_URL:http://localhost:4200}
