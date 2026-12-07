@@ -21,6 +21,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.greenmove.api.dto.NotificacionDTO;
 import com.greenmove.api.dto.ViajeResponseDTO;
 import com.greenmove.api.enums.RolEnum;
 import com.greenmove.api.exception.ConflictoException;
@@ -250,6 +251,33 @@ class ViajeControllerTest {
         mockMvc.perform(patch("/api/viajes/5/aceptar").header("Authorization", TokenDePrueba.HEADER)
                 .contentType(MediaType.APPLICATION_JSON).content("{ \"idVehiculo\": 1 }"))
                 .andExpect(status().isConflict());
+    }
+
+    // ---------- Spec 005 T3: notificacion en la respuesta de aceptar ----------
+
+    @Test
+    void aceptarIncluyeLaNotificacionEnLaRespuesta() throws Exception {
+        TokenDePrueba.comoUsuario(jwtService, 2, RolEnum.CONDUCTOR);
+        ViajeResponseDTO aceptado = viaje(5, 1, 2, "aceptado");
+        aceptado.setNotificacion(new NotificacionDTO(false, "El servicio de correos no está configurado"));
+        when(viajeService.aceptar(eq(5), eq(2), any())).thenReturn(aceptado);
+
+        mockMvc.perform(patch("/api/viajes/5/aceptar").header("Authorization", TokenDePrueba.HEADER)
+                .contentType(MediaType.APPLICATION_JSON).content("{ \"idVehiculo\": 1 }"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("aceptado"))
+                .andExpect(jsonPath("$.notificacion.enviado").value(false))
+                .andExpect(jsonPath("$.notificacion.mensaje").value("El servicio de correos no está configurado"));
+    }
+
+    @Test
+    void lasAccionesSinCorreoNoTraenNotificacion() throws Exception {
+        TokenDePrueba.comoUsuario(jwtService, 2, RolEnum.CONDUCTOR);
+        when(viajeService.iniciar(5, 2)).thenReturn(viaje(5, 1, 2, "en_curso"));
+
+        mockMvc.perform(patch("/api/viajes/5/iniciar").header("Authorization", TokenDePrueba.HEADER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notificacion").doesNotExist());
     }
 
     // ---------- T11: iniciar y finalizar ----------

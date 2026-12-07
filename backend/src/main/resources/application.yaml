@@ -3,20 +3,20 @@ spring:
     name: green-move-api
 
   datasource:
-    url: jdbc:mysql://localhost:3306/green_move
-    username: root
+    url: ${DB_URL:jdbc:mysql://localhost:3306/green_move}
+    username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:}
 
   jpa:
     hibernate:
       ddl-auto: validate
-    show-sql: true
+    show-sql: ${SHOW_SQL:false}
     properties:
       hibernate:
         format_sql: true
 
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 security:
   jwt:
@@ -32,3 +32,9 @@ viajes:
 app:
   cors:
     allowed-origin: ${FRONTEND_URL:http://localhost:4200}
+
+worker:
+  # URL del Worker de correos (spec 003). Vacía = no se envían correos y la notificación queda enviado: false
+  url: ${WORKER_URL:}
+  # Clave que el Worker exige en el header X-API-Key. Solo como variable de entorno, nunca en el repositorio
+  api-key: ${WORKER_API_KEY:}

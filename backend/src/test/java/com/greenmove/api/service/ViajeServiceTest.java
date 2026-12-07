@@ -1,15 +1,18 @@
 package com.greenmove.api.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -26,8 +29,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.greenmove.api.dto.AceptarViajeRequestDTO;
 import com.greenmove.api.dto.CalificacionRequestDTO;
+import com.greenmove.api.dto.NotificacionDTO;
 import com.greenmove.api.dto.ViajeRequestDTO;
 import com.greenmove.api.dto.ViajeResponseDTO;
+import com.greenmove.api.entity.Usuario;
 import com.greenmove.api.entity.Vehiculo;
 import com.greenmove.api.entity.Viaje;
 import com.greenmove.api.enums.EstadoViaje;
@@ -36,6 +41,7 @@ import com.greenmove.api.exception.NoEncontradoException;
 import com.greenmove.api.exception.SinPermisoException;
 import com.greenmove.api.exception.ValidacionException;
 import com.greenmove.api.repository.TarifaRepository;
+import com.greenmove.api.repository.UsuarioRepository;
 import com.greenmove.api.repository.VehiculoRepository;
 import com.greenmove.api.repository.ViajeRepository;
 
@@ -55,6 +61,12 @@ class ViajeServiceTest {
 
     @Mock
     private EntityManager entityManager;
+
+    @Mock
+    private UsuarioRepository usuarioRepository;
+
+    @Mock
+    private NotificationService notificationService;
 
     @InjectMocks
     private ViajeService viajeService;
@@ -301,6 +313,60 @@ class ViajeServiceTest {
         verify(viajeRepository, never()).findByIdParaActualizar(any());
     }
 
+    // ---------- Spec 005 T3: correo al aceptar ----------
+
+    @Test
+    void aceptarEnviaCorreoAlPasajeroDespuesDeGuardar() {
+        when(viajeRepository.findByIdParaActualizar(5))
+                .thenReturn(Optional.of(viaje(5, 1, null, EstadoViaje.SOLICITADO)));
+        when(vehiculoRepository.findById(1)).thenReturn(Optional.of(vehiculo(1, 2)));
+        when(viajeRepository.save(any(Viaje.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+        when(usuarioRepository.findById(1)).thenReturn(Optional.of(usuario(1, "Ana", "ana@correo.com")));
+        when(usuarioRepository.findById(2)).thenReturn(Optional.of(usuario(2, "Carlos", "carlos@correo.com")));
+        when(notificationService.enviar(any(), any(), any()))
+                .thenReturn(new NotificacionDTO(true, "Correo enviado a ana@correo.com"));
+
+        ViajeResponseDTO viaje = viajeService.aceptar(5, 2, aceptar(1));
+
+        InOrder orden = inOrder(viajeRepository, notificationService);
+        orden.verify(viajeRepository).save(any(Viaje.class));
+        orden.verify(notificationService).enviar("ana@correo.com", "Tu viaje fue aceptado",
+                "Tu viaje de Unicentro a Parque de la Vida fue aceptado por Carlos.");
+        assertEquals("aceptado", viaje.getEstado());
+        assertTrue(viaje.getNotificacion().isEnviado());
+        assertEquals("Correo enviado a ana@correo.com", viaje.getNotificacion().getMensaje());
+    }
+
+    @Test
+    void siElCorreoFallaElViajeIgualQuedaAceptado() {
+        Viaje enBase = viaje(5, 1, null, EstadoViaje.SOLICITADO);
+        when(viajeRepository.findByIdParaActualizar(5)).thenReturn(Optional.of(enBase));
+        when(vehiculoRepository.findById(1)).thenReturn(Optional.of(vehiculo(1, 2)));
+        when(viajeRepository.save(any(Viaje.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+        when(usuarioRepository.findById(1)).thenReturn(Optional.of(usuario(1, "Ana", "ana@correo.com")));
+        when(usuarioRepository.findById(2)).thenReturn(Optional.of(usuario(2, "Carlos", "carlos@correo.com")));
+        when(notificationService.enviar(any(), any(), any())).thenReturn(
+                new NotificacionDTO(false, "No se pudo enviar el correo: el servicio de correos no respondió"));
+
+        ViajeResponseDTO viaje = viajeService.aceptar(5, 2, aceptar(1));
+
+        verify(viajeRepository).save(enBase);
+        assertEquals(EstadoViaje.ACEPTADO, enBase.getEstado());
+        assertEquals("aceptado", viaje.getEstado());
+        assertFalse(viaje.getNotificacion().isEnviado());
+        assertEquals("No se pudo enviar el correo: el servicio de correos no respondió",
+                viaje.getNotificacion().getMensaje());
+    }
+
+    @Test
+    void aceptarRechazadoNoEnviaCorreo() {
+        when(viajeRepository.findByIdParaActualizar(5))
+                .thenReturn(Optional.of(viaje(5, 1, 9, EstadoViaje.ACEPTADO)));
+
+        assertThrows(ConflictoException.class, () -> viajeService.aceptar(5, 2, aceptar(1)));
+        verifyNoInteractions(notificationService);
+    }
+
     // ---------- T11: iniciar y finalizar ----------
 
     @Test
@@ -519,6 +585,14 @@ class ViajeServiceTest {
         AceptarViajeRequestDTO request = new AceptarViajeRequestDTO();
         request.setIdVehiculo(idVehiculo);
         return request;
+    }
+
+    private Usuario usuario(Integer id, String nombre, String correo) {
+        Usuario usuario = new Usuario();
+        usuario.setIdUsuario(id);
+        usuario.setNombre(nombre);
+        usuario.setCorreo(correo);
+        return usuario;
     }
 
     private Vehiculo vehiculo(Integer id, Integer idConductor) {

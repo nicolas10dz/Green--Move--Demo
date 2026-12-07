@@ -8,9 +8,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.greenmove.api.dto.AceptarViajeRequestDTO;
 import com.greenmove.api.dto.CalificacionRequestDTO;
+import com.greenmove.api.dto.NotificacionDTO;
 import com.greenmove.api.dto.ViajeRequestDTO;
 import com.greenmove.api.dto.ViajeResponseDTO;
 import com.greenmove.api.entity.Tarifa;
+import com.greenmove.api.entity.Usuario;
 import com.greenmove.api.entity.Vehiculo;
 import com.greenmove.api.entity.Viaje;
 import com.greenmove.api.enums.EstadoViaje;
@@ -20,6 +22,7 @@ import com.greenmove.api.exception.NoEncontradoException;
 import com.greenmove.api.exception.SinPermisoException;
 import com.greenmove.api.exception.ValidacionException;
 import com.greenmove.api.repository.TarifaRepository;
+import com.greenmove.api.repository.UsuarioRepository;
 import com.greenmove.api.repository.VehiculoRepository;
 import com.greenmove.api.repository.ViajeRepository;
 
@@ -37,6 +40,8 @@ public class ViajeService {
     private final TarifaRepository tarifaRepository;
     private final VehiculoRepository vehiculoRepository;
     private final EntityManager entityManager;
+    private final UsuarioRepository usuarioRepository;
+    private final NotificationService notificationService;
 
     /**
      * Solicita un viaje con la tarifa activa. El precio lo calcula la base de datos
@@ -151,6 +156,8 @@ public class ViajeService {
      * El conductor acepta un viaje solicitado con uno de sus vehículos.
      * La fila del viaje se bloquea mientras dura la transacción, para que dos conductores
      * no lo acepten a la vez.
+     * Después de guardar, envía un correo al pasajero (spec 005); si el correo falla,
+     * el viaje igual queda aceptado y la respuesta trae notificacion.enviado = false.
      *
      * @param idConductor id del conductor (sale del token)
      * @throws ValidacionException   si no se envía idVehiculo
@@ -179,7 +186,12 @@ public class ViajeService {
         viaje.setIdConductor(idConductor);
         viaje.setIdVehiculo(vehiculo.getIdVehiculo());
         viaje.setEstado(EstadoViaje.ACEPTADO);
-        return ViajeResponseDTO.from(viajeRepository.save(viaje));
+        ViajeResponseDTO respuesta = ViajeResponseDTO.from(viajeRepository.save(viaje));
+
+        String conductor = usuarioRepository.findById(idConductor).map(Usuario::getNombre).orElse("tu conductor");
+        respuesta.setNotificacion(notificarPasajero(viaje, "Tu viaje fue aceptado",
+                "Tu viaje de " + viaje.getOrigen() + " a " + viaje.getDestino() + " fue aceptado por " + conductor + "."));
+        return respuesta;
     }
 
     /**
@@ -288,6 +300,14 @@ public class ViajeService {
         }
         viaje.setEstado(hasta);
         return ViajeResponseDTO.from(viajeRepository.save(viaje));
+    }
+
+    /**
+     * Envía un correo al pasajero del viaje con NotificationService, que nunca lanza errores.
+     */
+    private NotificacionDTO notificarPasajero(Viaje viaje, String asunto, String mensaje) {
+        String correo = usuarioRepository.findById(viaje.getIdPasajero()).map(Usuario::getCorreo).orElse(null);
+        return notificationService.enviar(correo, asunto, mensaje);
     }
 
     /**

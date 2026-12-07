@@ -3,6 +3,7 @@ package com.greenmove.api.dto;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.greenmove.api.entity.Viaje;
 
 import lombok.Data;
@@ -25,6 +26,13 @@ public class ViajeResponseDTO {
     private Integer calificacion;
     private String comentario;
     private LocalDateTime fecha;
+
+    /**
+     * Resultado del correo al pasajero (spec 005). Solo viene en las acciones que envían correo;
+     * en las demás es null y no aparece en el JSON.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private NotificacionDTO notificacion;
 
     public static ViajeResponseDTO from(Viaje viaje) {
         ViajeResponseDTO dto = new ViajeResponseDTO();
