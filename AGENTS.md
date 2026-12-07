@@ -28,4 +28,4 @@ Entrega: miércoles 9 de diciembre de 2026.
 - No agregues dependencias sin preguntar.
 - No inventes tablas, columnas, datos ni flujos que no estén en la base de datos o en docs/.
 - Nunca escribas claves, contraseñas ni archivos .env en el repositorio. Los secretos van en variables de entorno.
-- Docs en español. Clases de dominio con el nombre de su tabla (Usuario, Viaje, Tarifa); sufijos técnicos en inglés (Service, Controller, Repository, Dto).
+- Docs en español. Clases de dominio con el nombre de su tabla (Usuario, Viaje, Tarifa); sufijos técnicos en inglés (Service, Controller, Repository, DTO).

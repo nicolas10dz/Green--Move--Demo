@@ -21,6 +21,7 @@ Todo lo necesario ya está en el pom.xml (módulo de autenticación incluido).
 - Tras llamar al procedimiento calcular_precio_viaje (con @Procedure en ViajeRepository), refrescar la entidad para leer el precio que dejó la base.
 - Validaciones de entrada: en los services, con excepciones propias.
 
+
 ## Errores
 - 400 validación, 403 sin permiso, 404 no existe, 409 conflicto (estado inválido, duplicado, sin tarifa activa).
 - Formato: { "error": "mensaje" }, igual que las respuestas del filtro JWT y de @RequiresRole.
@@ -77,9 +78,11 @@ metricas: { "viajesPorEstado": { "solicitado": 0, "aceptado": 0, "en_curso": 0, 
 - Aceptar: valida que el vehículo pertenezca a ese conductor, y asigna idConductor e idVehiculo.
 - Pago: monto = precio del viaje; estado pagado; el UNIQUE de id_viaje evita el doble pago.
 - Métricas: consultas con agrupación sobre viajes y pagos (ingresos = suma de pagos pagados).
+- Expiración: una tarea programada (@Scheduled, con @EnableScheduling) corre cada minuto y cancela los viajes en estado solicitado con más de N minutos, con un solo UPDATE en ViajeRepository (usa el reloj de la base: fecha < NOW() - INTERVAL N MINUTE). N viene de la propiedad viajes.expiracion-minutos (por defecto 10, variable VIAJES_EXPIRACION_MINUTOS). Sin dependencias nuevas.
 
 ## Pruebas
 - Services con JUnit 5 y Mockito (repositorios simulados): una prueba por regla de la spec, incluidos los casos de rechazo.
   - VehiculoServiceTest, TarifaServiceTest (una sola activa), ViajeServiceTest (solicitar, aceptar, iniciar, finalizar, cancelar, calificar), PagoServiceTest, MetricasServiceTest.
 - Controladores con MockMvc (@WebMvcTest, services simulados): código HTTP, JSON de salida, 400 por validación y 403 por rol. Como el filtro JWT se carga en @WebMvcTest, simular JwtService con @MockitoBean para que devuelva un token válido con el rol que se quiere probar.
 - Para probar el cálculo real del procedimiento se usa MySQL con los scripts de la spec 001 y se verifica a mano (task T18); las pruebas unitarias no necesitan base de datos.
+- ExpiracionViajesServiceTest: el servicio llama al UPDATE con los minutos configurados. La consulta real se verifica a mano (T20).

@@ -21,6 +21,7 @@ Que el frontend, el agente de IA y el Worker puedan gestionar vehículos y tarif
 - Como pasajero o conductor, quiero cancelar un viaje mientras no esté finalizado.
 - Como pasajero, quiero calificar de 1 a 5 (con comentario opcional) un viaje finalizado.
 - Como usuario, quiero ver mis viajes y el detalle de cada uno.
+- Como pasajero, quiero que mi viaje se cancele solo si ningún conductor lo acepta a tiempo, para pedir uno nuevo.
 
 **Pagos**
 - Como pasajero, quiero pagar un viaje finalizado con efectivo, tarjeta, nequi o daviplata.
@@ -36,6 +37,7 @@ Que el frontend, el agente de IA y el Worker puedan gestionar vehículos y tarif
 - Un viaje tiene un solo pago, por el valor del precio del viaje.
 - Solo un conductor puede aceptar un viaje, y con un vehículo suyo.
 - Cada persona solo ve sus propios viajes y pagos; el administrador ve todo.
+- Un viaje que sigue en estado solicitado pasados 10 minutos desde su creación se cancela automáticamente. El pasajero debe solicitar un viaje nuevo.
 
 ## Criterios de aceptación
 **Vehículos y tarifas**
@@ -44,6 +46,9 @@ Que el frontend, el agente de IA y el Worker puedan gestionar vehículos y tarif
 - [ ] El administrador crea y edita tarifas; los demás roles no (sin permiso).
 - [ ] Activar una tarifa deja a las demás inactivas: siempre hay una sola activa.
 - [ ] Cualquier usuario autenticado ve la lista de tarifas y la tarifa activa.
+- [ ] Un viaje solicitado que supera el tiempo de espera pasa a cancelado sin intervención de nadie.
+- [ ] Un viaje aceptado, en curso o finalizado no se cancela por tiempo.
+- [ ] Un viaje cancelado por tiempo ya no aparece en los viajes disponibles ni se puede aceptar (409).s
 
 **Viajes**
 - [ ] Solicitar un viaje crea el viaje en estado solicitado con la tarifa activa y el precio calculado (4,5 km con la tarifa Estándar da 8400).
