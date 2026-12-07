@@ -25,6 +25,10 @@ security:
     # Duración del token en milisegundos (600000 = 10 minutos)
     token-expiration: ${JWT_EXPIRATION_MS:600000}
 
+viajes:
+  # Minutos que un viaje puede seguir en estado solicitado antes de cancelarse solo
+  expiracion-minutos: ${VIAJES_EXPIRACION_MINUTOS:10}
+
 app:
   cors:
     allowed-origin: ${FRONTEND_URL:http://localhost:4200}

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -54,6 +55,10 @@ class GlobalExceptionHandlerTest {
 
         @GetMapping("/viajes/{id}")
         void porId(@PathVariable Integer id) {
+        }
+
+        @GetMapping("/con-parametro")
+        void conParametro(@RequestParam("idViaje") Integer idViaje) {
         }
 
         @PostMapping("/cuerpo")
@@ -112,6 +117,13 @@ class GlobalExceptionHandlerTest {
         mockMvc.perform(get("/viajes/abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("El parámetro id no es válido"));
+    }
+
+    @Test
+    void parametroFaltanteDevuelve400() throws Exception {
+        mockMvc.perform(get("/con-parametro"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("El parámetro idViaje es obligatorio"));
     }
 
     @Test

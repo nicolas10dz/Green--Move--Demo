@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.query.Procedure;
 import org.springframework.data.repository.query.Param;
@@ -72,6 +73,18 @@ class RepositoryTest {
         assertTrue(query.nativeQuery());
         assertEquals("SELECT * FROM viajes WHERE id_viaje = :id FOR UPDATE", query.value());
         assertEquals("id", metodo.getParameters()[0].getAnnotation(Param.class).value());
+    }
+
+    @Test
+    void laExpiracionEsUnUpdateNativoQueSoloTocaViajesSolicitados() throws Exception {
+        Method metodo = ViajeRepository.class.getMethod("cancelarSolicitadosVencidos", int.class);
+
+        assertNotNull(metodo.getAnnotation(Modifying.class));
+        Query query = metodo.getAnnotation(Query.class);
+        assertTrue(query.nativeQuery());
+        assertEquals("UPDATE viajes SET estado = 'cancelado' "
+                + "WHERE estado = 'solicitado' AND fecha < NOW() - INTERVAL :minutos MINUTE", query.value());
+        assertEquals("minutos", metodo.getParameters()[0].getAnnotation(Param.class).value());
     }
 
     private void comprobarTipos(Class<?> repositorio, Class<?> entidad) {

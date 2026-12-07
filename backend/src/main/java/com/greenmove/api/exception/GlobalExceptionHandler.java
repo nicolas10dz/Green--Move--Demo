@@ -4,6 +4,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -34,6 +35,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponseDTO> handleParametroInvalido(MethodArgumentTypeMismatchException e) {
         return error(HttpStatus.BAD_REQUEST, "El parámetro " + e.getName() + " no es válido");
+    }
+
+    /** 400: falta un parámetro obligatorio de la URL (por ejemplo, GET /api/pagos sin ?idViaje=). */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponseDTO> handleParametroFaltante(MissingServletRequestParameterException e) {
+        return error(HttpStatus.BAD_REQUEST, "El parámetro " + e.getParameterName() + " es obligatorio");
     }
 
     /** 403: el usuario no puede actuar sobre ese recurso. */

@@ -20,15 +20,15 @@ Requisito: specs 000 y 001 terminadas y el módulo de autenticación funcionando
 - [X] T11: Iniciar y finalizar viaje + pruebas (orden de estados)
 - [X] T12: Cancelar viaje + pruebas (finalizado, quién cancela)
 - [X] T13: Calificar viaje + pruebas (rango, no finalizado, otro pasajero, repetida)
-- [] T20: Expirar viajes solicitados tras 10 minutos (tarea programada) + pruebas; comprobar a mano con un viaje solicitado
+- [X] T20: Expirar viajes solicitados tras 10 minutos (tarea programada) + pruebas; comprobar a mano con un viaje solicitado
 
 
 ## Pagos y métricas
-- [ ] T14: Registrar y consultar pago + pruebas (no finalizado, método inválido, doble pago)
-- [ ] T15: Métricas + pruebas (solo administrador, cálculos)
+- [X] T14: Registrar y consultar pago + pruebas (no finalizado, método inválido, doble pago)
+- [X] T15: Métricas + pruebas (solo administrador, cálculos)
 
 ## Cierre
-- [ ] T16: Probar desde el navegador o Thunder Client que el frontend (http://localhost:4200) puede llamar a la API (CORS)
-- [ ] T17: Probar el flujo completo a mano: registro, login, tarifa activa, solicitar, aceptar, iniciar, finalizar, calificar, pagar y métricas
-- [ ] T18: Comprobar con los datos reales de MySQL que 4,5 km da 8400
-- [ ] T19: Verificar los criterios de aceptación y que ./mvnw test pase
+- [X] T16: Probar desde el navegador o Thunder Client que el frontend (http://localhost:4200) puede llamar a la API (CORS)
+- [X] T17: Probar el flujo completo a mano: registro, login, tarifa activa, solicitar, aceptar, iniciar, finalizar, calificar, pagar y métricas
+- [X] T18: Comprobar con los datos reales de MySQL que 4,5 km da 8400
+- [X] T19: Verificar los criterios de aceptación y que ./mvnw test pase

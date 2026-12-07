@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.query.Procedure;
 import org.springframework.data.repository.query.Param;
@@ -37,6 +38,35 @@ public interface ViajeRepository extends JpaRepository<Viaje, Integer> {
     List<Viaje> findAllByOrderByIdViajeDesc();
 
     List<Viaje> findByEstadoOrderByIdViajeAsc(EstadoViaje estado);
+
+    /**
+     * Cancela los viajes que siguen en estado solicitado y se crearon hace más de "minutos" minutos.
+     * Usa el reloj de la base (NOW()), el mismo que llenó la columna fecha; funciona en MariaDB y MySQL 8.
+     * Si un conductor está aceptando el viaje (FOR UPDATE), este UPDATE espera y luego ya no lo ve
+     * como solicitado.
+     *
+     * @return cantidad de viajes cancelados
+     */
+    @Modifying
+    @Query(value = "UPDATE viajes SET estado = 'cancelado' "
+            + "WHERE estado = 'solicitado' AND fecha < NOW() - INTERVAL :minutos MINUTE", nativeQuery = true)
+    int cancelarSolicitadosVencidos(@Param("minutos") int minutos);
+
+    /** Métricas: cantidad de viajes por estado. Cada fila es [EstadoViaje, Long]. */
+    @Query("SELECT v.estado, COUNT(v) FROM Viaje v GROUP BY v.estado")
+    List<Object[]> contarPorEstado();
+
+    /** Métricas: promedio de las calificaciones puestas (null si no hay ninguna). */
+    @Query("SELECT AVG(v.calificacion) FROM Viaje v WHERE v.calificacion IS NOT NULL")
+    Double promedioCalificacion();
+
+    /**
+     * Métricas: viajes asignados a cada conductor, con su nombre, de mayor a menor.
+     * Cada fila es [Integer idConductor, String nombre, Long viajes].
+     */
+    @Query("SELECT v.idConductor, u.nombre, COUNT(v) FROM Viaje v JOIN Usuario u ON u.idUsuario = v.idConductor "
+            + "GROUP BY v.idConductor, u.nombre ORDER BY COUNT(v) DESC, v.idConductor")
+    List<Object[]> contarPorConductor();
 
     /**
      * Lee el viaje bloqueando su fila (SELECT ... FOR UPDATE) hasta que termine la transacción,
