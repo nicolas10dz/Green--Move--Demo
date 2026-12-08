@@ -8,6 +8,6 @@
 - [x] Crear el router en `src/api/routes` y el arranque desde `src/main.py`.
 - [ ] Validar el contrato completo con los endpoints reales del backend.
 - [ ] Añadir pruebas automatizadas del agente y sus herramientas.
-- [ ] Integrar `POST /chat` con Angular.
+- [x] Integrar `POST /chat` con Angular.
 - [ ] Registrar en `sources_used` únicamente las herramientas realmente utilizadas.
 - [ ] Abrir Pull Request para revisión del compañero.
