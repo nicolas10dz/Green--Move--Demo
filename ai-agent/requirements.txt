@@ -16,3 +16,13 @@ uvicorn[standard]
 
 # Cliente HTTP para consumir Spring Boot
 httpx
+# Núcleo de CrewAI y herramientas
+crewai>=0.121.0
+crewai-tools[mcp]>=0.36.0
+python-dotenv>=1.0.0
+pydantic>=2.7.0
+
+# Servidor HTTP para conectar el agente con Angular y Spring Boot
+fastapi
+uvicorn[standard]
+httpx
