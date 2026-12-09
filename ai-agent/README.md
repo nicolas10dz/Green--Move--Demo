@@ -39,7 +39,7 @@ el filtro `idUsuario` solo está permitido para administradores.
 ## Ejecución
 
 ```powershell
-python src\main.py
+python -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 El servidor se inicia por defecto en `http://localhost:8000`.
