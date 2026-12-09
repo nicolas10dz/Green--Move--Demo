@@ -37,3 +37,5 @@ SELECT
     (SELECT COUNT(*) FROM vehiculos) AS vehiculos,
     (SELECT COUNT(*) FROM pagos)     AS pagos;
 SELECT id_viaje, distancia_km, precio FROM viajes WHERE id_viaje = 1;
+
+SELECT * FROM  usuarios;
