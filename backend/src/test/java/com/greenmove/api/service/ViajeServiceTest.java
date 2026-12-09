@@ -425,6 +425,54 @@ class ViajeServiceTest {
         assertThrows(NoEncontradoException.class, () -> viajeService.finalizar(99, 2));
     }
 
+    // ---------- Spec 005 T4: correo al finalizar ----------
+
+    @Test
+    void finalizarEnviaCorreoAlPasajeroConOrigenDestinoYPrecio() {
+        when(viajeRepository.findByIdParaActualizar(5)).thenReturn(Optional.of(viaje(5, 1, 2, EstadoViaje.EN_CURSO)));
+        when(viajeRepository.save(any(Viaje.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+        when(usuarioRepository.findById(1)).thenReturn(Optional.of(usuario(1, "Ana", "ana@correo.com")));
+        when(notificationService.enviar(any(), any(), any()))
+                .thenReturn(new NotificacionDTO(true, "Correo enviado a ana@correo.com"));
+
+        ViajeResponseDTO viaje = viajeService.finalizar(5, 2);
+
+        InOrder orden = inOrder(viajeRepository, notificationService);
+        orden.verify(viajeRepository).save(any(Viaje.class));
+        orden.verify(notificationService).enviar("ana@correo.com", "Tu viaje finalizó",
+                "Tu viaje de Unicentro a Parque de la Vida finalizó. Precio: 8400.00.");
+        assertEquals("finalizado", viaje.getEstado());
+        assertTrue(viaje.getNotificacion().isEnviado());
+    }
+
+    @Test
+    void siElCorreoFallaElViajeIgualQuedaFinalizado() {
+        Viaje enBase = viaje(5, 1, 2, EstadoViaje.EN_CURSO);
+        when(viajeRepository.findByIdParaActualizar(5)).thenReturn(Optional.of(enBase));
+        when(viajeRepository.save(any(Viaje.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+        when(usuarioRepository.findById(1)).thenReturn(Optional.of(usuario(1, "Ana", "ana@correo.com")));
+        when(notificationService.enviar(any(), any(), any()))
+                .thenReturn(new NotificacionDTO(false, "No se pudo enviar el correo (el Worker respondió 502)"));
+
+        ViajeResponseDTO viaje = viajeService.finalizar(5, 2);
+
+        verify(viajeRepository).save(enBase);
+        assertEquals(EstadoViaje.FINALIZADO, enBase.getEstado());
+        assertEquals("finalizado", viaje.getEstado());
+        assertFalse(viaje.getNotificacion().isEnviado());
+        assertEquals("No se pudo enviar el correo (el Worker respondió 502)", viaje.getNotificacion().getMensaje());
+    }
+
+    @Test
+    void finalizarRechazadoEIniciarNoEnvianCorreo() {
+        when(viajeRepository.findByIdParaActualizar(5)).thenReturn(Optional.of(viaje(5, 1, 2, EstadoViaje.ACEPTADO)));
+        assertThrows(ConflictoException.class, () -> viajeService.finalizar(5, 2));
+
+        when(viajeRepository.save(any(Viaje.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+        assertNull(viajeService.iniciar(5, 2).getNotificacion());
+        verifyNoInteractions(notificationService);
+    }
+
     // ---------- T12: cancelar ----------
 
     @Test
@@ -587,7 +635,7 @@ class ViajeServiceTest {
         return request;
     }
 
-    private Usuario usuario(Integer id, String nombre, String correo) {
+    static Usuario usuario(Integer id, String nombre, String correo) {
         Usuario usuario = new Usuario();
         usuario.setIdUsuario(id);
         usuario.setNombre(nombre);

@@ -1,0 +1,13 @@
+# Worker de correos de Green Move (spec 003)
+name = "green-move-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-07"
+
+# Remitente verificado en SendGrid. No es un secreto: escribe aquí tu correo remitente verificado.
+[vars]
+FROM_EMAIL = "gmove25@gmail.com"
+
+# Secretos (NO van en este archivo). Se configuran con:
+#   npx wrangler secret put SENDGRID_API_KEY
+#   npx wrangler secret put WORKER_API_KEY
+# Para desarrollo local van en el archivo .dev.vars, que no se sube al repositorio.

@@ -20,6 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.greenmove.api.dto.NotificacionDTO;
 import com.greenmove.api.dto.PagoResponseDTO;
 import com.greenmove.api.enums.RolEnum;
 import com.greenmove.api.exception.ConflictoException;
@@ -133,6 +134,33 @@ class PagoControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("El parámetro idViaje es obligatorio"));
         verifyNoInteractions(pagoService);
+    }
+
+    // ---------- Spec 005 T5: notificacion en la respuesta del pago ----------
+
+    @Test
+    void pagarIncluyeLaNotificacionEnLaRespuesta() throws Exception {
+        TokenDePrueba.comoUsuario(jwtService, 1, RolEnum.PASAJERO);
+        PagoResponseDTO pagado = pago();
+        pagado.setNotificacion(new NotificacionDTO(false, "El servicio de correos no está configurado"));
+        when(pagoService.registrar(eq(1), any())).thenReturn(pagado);
+
+        mockMvc.perform(post("/api/pagos").header("Authorization", TokenDePrueba.HEADER)
+                .contentType(MediaType.APPLICATION_JSON).content(PAGO))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estado").value("pagado"))
+                .andExpect(jsonPath("$.notificacion.enviado").value(false))
+                .andExpect(jsonPath("$.notificacion.mensaje").value("El servicio de correos no está configurado"));
+    }
+
+    @Test
+    void consultarElPagoNoTraeNotificacion() throws Exception {
+        TokenDePrueba.comoUsuario(jwtService, 1, RolEnum.PASAJERO);
+        when(pagoService.consultar(1, 1, "pasajero")).thenReturn(pago());
+
+        mockMvc.perform(get("/api/pagos").param("idViaje", "1").header("Authorization", TokenDePrueba.HEADER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notificacion").doesNotExist());
     }
 
     private PagoResponseDTO pago() {

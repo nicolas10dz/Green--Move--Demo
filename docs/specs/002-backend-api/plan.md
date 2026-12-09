@@ -54,12 +54,12 @@ Por implementar en esta spec:
 | GET /api/viajes | T | opcional ?estado= y, solo A, ?idUsuario= | lista de viaje (P los suyos, C los asignados, A todos) |
 | GET /api/viajes/disponibles | C | - | viajes en estado solicitado |
 | GET /api/viajes/{id} | dueño o A | - | viaje |
-| PATCH /api/viajes/{id}/aceptar | C | { idVehiculo } | viaje |
+| PATCH /api/viajes/{id}/aceptar | C | { idVehiculo } | viaje + notificacion (spec 005) |
 | PATCH /api/viajes/{id}/iniciar | C del viaje | - | viaje |
-| PATCH /api/viajes/{id}/finalizar | C del viaje | - | viaje |
+| PATCH /api/viajes/{id}/finalizar | C del viaje | - | viaje + notificacion (spec 005) |
 | PATCH /api/viajes/{id}/cancelar | P o C del viaje | - | viaje |
 | POST /api/viajes/{id}/calificacion | P del viaje | { calificacion, comentario } | viaje |
-| POST /api/pagos | P del viaje | { idViaje, metodo } | 201 pago |
+| POST /api/pagos | P del viaje | { idViaje, metodo } | 201 pago + notificacion (spec 005) |
 | GET /api/pagos?idViaje= | dueño o A | - | pago |
 | GET /api/metricas | A | - | metricas |
 
@@ -70,7 +70,10 @@ tarifa:   { "idTarifa": 1, "nombre": "Estandar", "tarifaBase": 3000, "valorKm": 
 viaje:    { "idViaje": 1, "idPasajero": 1, "idConductor": null, "idVehiculo": null, "idTarifa": 1, "origen": "...", "destino": "...", "distanciaKm": 4.5, "precio": 8400, "estado": "solicitado", "calificacion": null, "comentario": null, "fecha": "2026-12-02T10:00:00" }
 pago:     { "idPago": 1, "idViaje": 1, "metodo": "nequi", "monto": 8400, "estado": "pagado", "fechaPago": "2026-12-02T10:30:00" }
 metricas: { "viajesPorEstado": { "solicitado": 0, "aceptado": 0, "en_curso": 0, "finalizado": 1, "cancelado": 0 }, "ingresosTotales": 8400, "calificacionPromedio": 5.0, "viajesPorConductor": [ { "idConductor": 2, "nombre": "Carlos Rojas", "viajes": 1 } ] }
+notificacion: { "enviado": true, "mensaje": "Correo enviado a ana@correo.com" }
 ```
+
+El campo "notificacion" (spec 005) solo viene en la respuesta de PATCH /api/viajes/{id}/aceptar, PATCH /api/viajes/{id}/finalizar y POST /api/pagos, dentro del objeto viaje o pago. Indica si se envió el correo al pasajero. Si el Worker no está configurado, falla o no responde en 5 segundos, la acción igual se guarda y llega "enviado": false con el motivo en "mensaje". Las demás respuestas no traen este campo.
 
 ## Lógica clave
 - Solicitar viaje: busca la tarifa activa, guarda el viaje con precio 0, llama a calcular_precio_viaje con la distancia y devuelve el viaje con el precio.

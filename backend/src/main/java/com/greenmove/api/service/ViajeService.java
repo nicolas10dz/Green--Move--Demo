@@ -189,7 +189,7 @@ public class ViajeService {
         ViajeResponseDTO respuesta = ViajeResponseDTO.from(viajeRepository.save(viaje));
 
         String conductor = usuarioRepository.findById(idConductor).map(Usuario::getNombre).orElse("tu conductor");
-        respuesta.setNotificacion(notificarPasajero(viaje, "Tu viaje fue aceptado",
+        respuesta.setNotificacion(notificarPasajero(viaje.getIdPasajero(), "Tu viaje fue aceptado",
                 "Tu viaje de " + viaje.getOrigen() + " a " + viaje.getDestino() + " fue aceptado por " + conductor + "."));
         return respuesta;
     }
@@ -208,6 +208,8 @@ public class ViajeService {
 
     /**
      * El conductor del viaje lo finaliza: en_curso -> finalizado.
+     * Después de guardar, envía un correo al pasajero con origen, destino y precio (spec 005);
+     * si el correo falla, el viaje igual queda finalizado y la respuesta trae notificacion.enviado = false.
      *
      * @throws NoEncontradoException si el viaje no existe
      * @throws SinPermisoException   si no es el conductor del viaje
@@ -215,7 +217,12 @@ public class ViajeService {
      */
     @Transactional
     public ViajeResponseDTO finalizar(Integer idViaje, Integer idConductor) {
-        return avanzarPorConductor(idViaje, idConductor, EstadoViaje.EN_CURSO, EstadoViaje.FINALIZADO, "finalizar");
+        ViajeResponseDTO respuesta = avanzarPorConductor(idViaje, idConductor, EstadoViaje.EN_CURSO,
+                EstadoViaje.FINALIZADO, "finalizar");
+        respuesta.setNotificacion(notificarPasajero(respuesta.getIdPasajero(), "Tu viaje finalizó",
+                "Tu viaje de " + respuesta.getOrigen() + " a " + respuesta.getDestino() + " finalizó. Precio: "
+                        + respuesta.getPrecio().toPlainString() + "."));
+        return respuesta;
     }
 
     /**
@@ -305,8 +312,8 @@ public class ViajeService {
     /**
      * Envía un correo al pasajero del viaje con NotificationService, que nunca lanza errores.
      */
-    private NotificacionDTO notificarPasajero(Viaje viaje, String asunto, String mensaje) {
-        String correo = usuarioRepository.findById(viaje.getIdPasajero()).map(Usuario::getCorreo).orElse(null);
+    private NotificacionDTO notificarPasajero(Integer idPasajero, String asunto, String mensaje) {
+        String correo = usuarioRepository.findById(idPasajero).map(Usuario::getCorreo).orElse(null);
         return notificationService.enviar(correo, asunto, mensaje);
     }
 

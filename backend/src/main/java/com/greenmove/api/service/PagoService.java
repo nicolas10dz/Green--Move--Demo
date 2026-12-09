@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.greenmove.api.dto.PagoRequestDTO;
 import com.greenmove.api.dto.PagoResponseDTO;
 import com.greenmove.api.entity.Pago;
+import com.greenmove.api.entity.Usuario;
 import com.greenmove.api.entity.Viaje;
 import com.greenmove.api.enums.EstadoPago;
 import com.greenmove.api.enums.EstadoViaje;
@@ -16,6 +17,7 @@ import com.greenmove.api.exception.NoEncontradoException;
 import com.greenmove.api.exception.SinPermisoException;
 import com.greenmove.api.exception.ValidacionException;
 import com.greenmove.api.repository.PagoRepository;
+import com.greenmove.api.repository.UsuarioRepository;
 import com.greenmove.api.repository.ViajeRepository;
 
 import jakarta.persistence.EntityManager;
@@ -28,12 +30,16 @@ public class PagoService {
     private final PagoRepository pagoRepository;
     private final ViajeRepository viajeRepository;
     private final EntityManager entityManager;
+    private final UsuarioRepository usuarioRepository;
+    private final NotificationService notificationService;
 
     /**
      * El pasajero paga un viaje finalizado. El monto es el precio del viaje y el pago
      * queda en estado pagado (no hay pasarela de pago real).
      * El viaje se lee con FOR UPDATE para que dos pagos al mismo tiempo no pasen los dos;
      * además, id_viaje es UNIQUE en la tabla pagos.
+     * Después de guardar, envía un correo al pasajero con el monto y el método (spec 005);
+     * si el correo falla, el pago igual queda registrado y la respuesta trae notificacion.enviado = false.
      *
      * @param idPasajero id del pasajero (sale del token)
      * @throws ValidacionException   si falta idViaje o el método no es válido
@@ -70,7 +76,12 @@ public class PagoService {
 
         // fecha_pago la pone la base (DEFAULT CURRENT_TIMESTAMP): se vuelve a leer para devolverla
         entityManager.refresh(guardado);
-        return PagoResponseDTO.from(guardado);
+        PagoResponseDTO respuesta = PagoResponseDTO.from(guardado);
+
+        String correo = usuarioRepository.findById(viaje.getIdPasajero()).map(Usuario::getCorreo).orElse(null);
+        respuesta.setNotificacion(notificationService.enviar(correo, "Pago registrado",
+                "Recibimos tu pago de " + guardado.getMonto().toPlainString() + " con " + metodo.getValor() + "."));
+        return respuesta;
     }
 
     /**

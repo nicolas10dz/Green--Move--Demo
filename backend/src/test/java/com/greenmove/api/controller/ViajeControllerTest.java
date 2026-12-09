@@ -253,7 +253,7 @@ class ViajeControllerTest {
                 .andExpect(status().isConflict());
     }
 
-    // ---------- Spec 005 T3: notificacion en la respuesta de aceptar ----------
+    // ---------- Spec 005 T3 y T4: notificacion en la respuesta de aceptar y finalizar ----------
 
     @Test
     void aceptarIncluyeLaNotificacionEnLaRespuesta() throws Exception {
@@ -268,6 +268,20 @@ class ViajeControllerTest {
                 .andExpect(jsonPath("$.estado").value("aceptado"))
                 .andExpect(jsonPath("$.notificacion.enviado").value(false))
                 .andExpect(jsonPath("$.notificacion.mensaje").value("El servicio de correos no está configurado"));
+    }
+
+    @Test
+    void finalizarIncluyeLaNotificacionEnLaRespuesta() throws Exception {
+        TokenDePrueba.comoUsuario(jwtService, 2, RolEnum.CONDUCTOR);
+        ViajeResponseDTO finalizado = viaje(5, 1, 2, "finalizado");
+        finalizado.setNotificacion(new NotificacionDTO(true, "Correo enviado a ana@correo.com"));
+        when(viajeService.finalizar(5, 2)).thenReturn(finalizado);
+
+        mockMvc.perform(patch("/api/viajes/5/finalizar").header("Authorization", TokenDePrueba.HEADER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("finalizado"))
+                .andExpect(jsonPath("$.notificacion.enviado").value(true))
+                .andExpect(jsonPath("$.notificacion.mensaje").value("Correo enviado a ana@correo.com"));
     }
 
     @Test
