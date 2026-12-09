@@ -76,6 +76,20 @@ class BackendToolTests(unittest.TestCase):
 
         self.assertEqual(client.get.call_args.kwargs["params"], {"idUsuario": 7})
 
+    def test_own_trips_do_not_require_user_id(self):
+        client = self._mock_client('[{"id":1}]')
+        token = start_tool_usage_tracking()
+        try:
+            with patch("src.tools.trips_tool.httpx.Client", return_value=client):
+                result = get_user_trips_impl(role="PASAJERO")
+            used_tools = get_used_tools()
+        finally:
+            stop_tool_usage_tracking(token)
+
+        self.assertIn('"id":1', result)
+        self.assertNotIn("params", client.get.call_args.kwargs)
+        self.assertEqual(used_tools, ["get_user_trips"])
+
     def test_backend_tools_forward_request_jwt(self):
         client = self._mock_client('{"tarifaBase":3500}')
         token = start_backend_auth_context("Bearer user-jwt")

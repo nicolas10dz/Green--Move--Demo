@@ -9,10 +9,23 @@
   - `interceptors/auth.interceptor.ts`: adjunta el token JWT en cada petición saliente.
   - `guards/auth.guard.ts` y `guards/role.guard.ts`: controlan acceso autenticado y por rol.
 - `app/features/`:
-  - `auth/`, `home/`, `trips/`, `vehicles/`, `tariffs/`, `payments/`, `metrics/`, `notifications/`, `ai-chat/`.
+  - `public-home/`, `auth/`, `home/`, `trips/`, `vehicles/`, `tariffs/`, `payments/`, `metrics/`, `notifications/`, `ai-chat/`.
 - `app/shared/`: componentes, directivas y pipes reutilizables.
 
 ## 2. Flujo de integración
 1. El usuario inicia sesión en `auth` y guarda su token JWT y perfil.
 2. `auth.interceptor.ts` incluye el token en todas las llamadas a Spring Boot.
 3. Las pantallas de `features/` consumen los servicios de `core/services/` y muestran respuestas reales (incluyendo confirmaciones de correo en `notifications` y respuestas del agente en `ai-chat`).
+4. El panel autenticado integra el chat existente del agente para probarlo desde el inicio de sesión.
+
+## 3. Presentación visual
+- Aplicar una capa de estilos global para la paleta, tipografía, fondo, navegación, superficies, formularios, botones, mensajes y adaptación móvil.
+- Reutilizar únicamente recursos de marca/fotografía incluidos en el ZIP de referencia y almacenarlos en `frontend/public/assets/`.
+- Crear una página de bienvenida pública propia para `/`, con accesos a login y registro y llamada principal a iniciar sesión antes de solicitar un viaje.
+- Mantener los flujos de negocio existentes; presentar estados vacíos, errores y resultados sin agregar contenido ficticio ni copiar marca/textos/diseño de terceros.
+
+## 4. Pruebas
+- Ejecutar `npm run build` en `frontend/` para validar compilación Angular.
+- Iniciar `npm start` y comprobar que `/` carga, que sus accesos navegan a `/login` y `/register`, y que la página pública es responsive.
+- Con un usuario autenticado y el agente disponible, enviar una consulta desde `/home` y verificar la respuesta real; comprobar también que los estados de carga y error no simulan respuestas.
+- Ejecutar `npm run build` después de integrar el chat en `/home`.

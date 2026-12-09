@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, Input, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AiChatService } from '../../core/services/ai-chat.service';
@@ -18,7 +18,9 @@ interface ChatMessage {
     <div class="page-shell">
       <header class="page-header">
         <div>
-          <a routerLink="/home" class="back-link">← Volver al inicio</a>
+          @if (!embedded) {
+            <a routerLink="/home" class="back-link">← Volver al inicio</a>
+          }
           <h2>Asistente IA · Green Move</h2>
         </div>
       </header>
@@ -27,7 +29,8 @@ interface ChatMessage {
         <div class="messages">
           @if (messages().length === 0) {
             <p class="empty">
-              Pregúntame sobre la tarifa activa, tus viajes o las métricas del sistema.
+              Puedes preguntarme sobre cualquier tema. Para datos de Green Move, responderé
+              con información real permitida para tu cuenta.
             </p>
           }
 
@@ -76,6 +79,8 @@ interface ChatMessage {
   `],
 })
 export class AiChatComponent {
+  @Input() embedded = false;
+
   private readonly chatService = inject(AiChatService);
   private readonly auth = inject(AuthService);
 

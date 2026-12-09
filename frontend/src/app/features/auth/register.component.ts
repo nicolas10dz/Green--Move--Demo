@@ -35,6 +35,16 @@ import { AuthService } from '../../core/services/auth.service';
             placeholder="correo@ejemplo.com"
           />
 
+          <label for="telefono">Teléfono</label>
+          <input
+            id="telefono"
+            name="telefono"
+            type="tel"
+            [(ngModel)]="telefono"
+            required
+            placeholder="3001234567"
+          />
+
           <label for="password">Contraseña</label>
           <input
             id="password"
@@ -115,6 +125,7 @@ export class RegisterComponent {
 
   nombre = '';
   email = '';
+  telefono = '';
   password = '';
   rol: UserRole = 'PASAJERO';
   loading = signal(false);
@@ -128,13 +139,14 @@ export class RegisterComponent {
       .register({
         nombre: this.nombre.trim(),
         email: this.email.trim(),
+        telefono: this.telefono.trim(),
         password: this.password,
         rol: this.rol,
       })
       .subscribe({
         next: () => {
           this.loading.set(false);
-          this.router.navigate(['/home']);
+          this.router.navigate(['/login']);
         },
         error: (err) => {
           this.loading.set(false);

@@ -2,8 +2,9 @@
 
 ## 1. Objetivo
 
-Completar el agente FastAPI/CrewAI para que consulte exclusivamente datos reales del
-backend y respete la autenticación y autorización ya implementadas en Spring Boot.
+Completar el agente FastAPI/CrewAI para conversar en español sobre temas generales y Green
+Move. Las consultas de datos operativos deben seguir basándose en el backend real y respetar
+la autenticación y autorización ya implementadas en Spring Boot.
 
 ## 2. Contrato verificado con el backend
 
@@ -30,6 +31,9 @@ a partir del token.
 4. Mantener la validación Pydantic existente y la respuesta estructurada de `/chat`.
 5. Actualizar README y `.env.example` para documentar URL, JWT y pruebas sin incluir
    credenciales ni un token de servicio que el backend no soporta.
+6. Ajustar el objetivo e instrucciones de la tarea CrewAI: contestar conversación general
+   sin herramientas cuando corresponda; para datos de Green Move, consultar herramientas y
+   no inventar resultados.
 
 ## 4. Pruebas
 
@@ -40,14 +44,19 @@ a partir del token.
   - ausencia de registro de fuente en errores HTTP/de conexión;
   - `sources_used` limitado a las herramientas exitosas de la solicitud;
   - respuesta del flujo CrewAI.
+  - instrucciones del agente permiten responder una pregunta general sin exigir consulta
+    al backend y siguen exigiendo fuente real para datos operativos de Green Move.
 - Ejecutar `python -m unittest discover -s tests -v` desde `ai-agent/`.
 - Verificación en vivo separada: arrancar Spring Boot conectado a la base descargada y
   probar cada endpoint con JWTs de pasajero y administrador. No declarar esta verificación
   completada sin haber ejecutado esas llamadas.
+- Verificación en vivo adicional: preguntar algo general y consultar un dato de Green Move
+  con JWT; verificar respuesta y fuentes comunicadas.
 
 ## 5. Fuera de alcance
 
-- Cambios en el backend, el esquema de base de datos o Angular.
+- Cambios en el backend o el esquema de base de datos.
+- Chat público sin autenticación o afirmaciones no verificadas sobre datos operativos.
 - Crear un mecanismo nuevo de autenticación entre servicios.
 - Agregar dependencias.
 - Abrir un Pull Request sin solicitud explícita.

@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { AiChatComponent } from '../ai-chat/ai-chat.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, AiChatComponent],
   template: `
     <div class="home-shell">
       <header class="topbar">
@@ -64,6 +65,10 @@ import { AuthService } from '../../core/services/auth.service';
             <span>Consultar tarifas, viajes y métricas</span>
           </a>
         </div>
+
+        <section class="assistant-section" aria-label="Asistente de Green Move">
+          <app-ai-chat [embedded]="true" />
+        </section>
       </main>
     </div>
   `,
@@ -110,6 +115,7 @@ import { AuthService } from '../../core/services/auth.service';
     .nav-card strong { color: #1b5e20; font-size: 1.05rem; }
     .nav-card span { color: #666; font-size: 0.88rem; }
     .nav-card.highlight { border-color: #2e7d32; background: #f1f8f2; }
+    .assistant-section { margin-top: 1.75rem; }
   `],
 })
 export class HomeComponent {

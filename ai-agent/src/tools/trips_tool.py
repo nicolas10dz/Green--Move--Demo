@@ -5,11 +5,8 @@ from src.backend_http import build_backend_headers, build_backend_url
 from src.tool_usage import record_tool_usage
 
 
-def get_user_trips_impl(user_id: int, role: str = "") -> str:
+def get_user_trips_impl(user_id: int | None = None, role: str = "") -> str:
     """Consulta viajes permitidos para el JWT actual mediante GET /viajes."""
-    if user_id <= 0:
-        return "Error: se requiere un user_id válido mayor que 0 para consultar viajes."
-
     try:
         url = build_backend_url("/viajes")
     except ValueError as exc:
@@ -18,7 +15,9 @@ def get_user_trips_impl(user_id: int, role: str = "") -> str:
     try:
         with httpx.Client(timeout=15.0) as client:
             headers = build_backend_headers()
-            if role.strip().upper() == "ADMINISTRADOR":
+            if role.strip().upper() == "ADMINISTRADOR" and user_id is not None:
+                if user_id <= 0:
+                    return "Error: el user_id debe ser mayor que 0."
                 response = client.get(
                     url,
                     params={"idUsuario": user_id},
@@ -36,6 +35,6 @@ def get_user_trips_impl(user_id: int, role: str = "") -> str:
 
 
 @tool("get_user_trips")
-def get_user_trips(user_id: int, role: str = "") -> str:
+def get_user_trips(user_id: int | None = None, role: str = "") -> str:
     """Consulta los viajes del usuario autenticado; el backend aplica los permisos."""
     return get_user_trips_impl(user_id, role)

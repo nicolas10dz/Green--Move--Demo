@@ -3,10 +3,12 @@
 ## Objetivo
 
 El módulo `ai-agent` expone un servicio FastAPI que recibe consultas en español desde el
-frontend y las procesa con CrewAI. Las respuestas deben basarse exclusivamente en datos
-reales obtenidos mediante herramientas HTTP `GET` desde el backend de Spring Boot.
-
-El agente no debe simular respuestas, tarifas, viajes, métricas ni estados.
+frontend y las procesa con CrewAI. El agente debe sostener conversación general en español
+y ayudar con consultas de Green Move. Las afirmaciones sobre tarifas, viajes, métricas y
+otros datos operativos deben basarse en datos reales obtenidos mediante herramientas HTTP
+`GET` desde el backend de Spring Boot. El agente no debe simular ni inventar datos del
+sistema; debe indicar con claridad cuando una consulta no pueda responderse con las fuentes
+disponibles.
 
 ## Alcance actual
 
@@ -113,14 +115,19 @@ ejemplos con valores reales.
 1. FastAPI valida el cuerpo de `POST /chat`.
 2. La consulta se entrega al flujo `MobilityChatFlow`.
 3. CrewAI selecciona únicamente las herramientas necesarias.
-4. Las herramientas consumen datos reales del backend mediante `httpx`.
-5. El agente reenvía el JWT del usuario; el backend aplica sus permisos y determina qué
+4. Las preguntas generales que no requieren datos de Green Move pueden responderse con el
+   conocimiento general del modelo, sin invocar innecesariamente herramientas del backend.
+5. Si la pregunta requiere datos de Green Move, las herramientas consumen datos reales del
+   backend mediante `httpx`.
+6. El agente reenvía el JWT del usuario; el backend aplica sus permisos y determina qué
    viajes y métricas puede consultar esa identidad.
-6. FastAPI rechaza `/chat` sin un header Bearer antes de iniciar CrewAI.
-7. Si falta otra configuración o falla una consulta, el agente debe explicar el problema
-   sin inventar datos.
-8. FastAPI devuelve una respuesta estructurada compatible con Pydantic y solo informa las
+7. FastAPI rechaza `/chat` sin un header Bearer antes de iniciar CrewAI.
+8. Si falta configuración o falla una consulta del backend, el agente debe explicar el
+   problema sin inventar datos operativos.
+9. FastAPI devuelve una respuesta estructurada compatible con Pydantic y solo informa las
    herramientas que completaron exitosamente una consulta.
+10. El chat se ofrece desde el panel autenticado de Angular; no se habilita acceso público
+    anónimo al agente.
 
 ## Estados pendientes
 

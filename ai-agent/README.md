@@ -1,7 +1,7 @@
 # Agente IA de Green Move
 
-Servicio FastAPI con CrewAI que responde consultas sobre movilidad utilizando datos
-reales obtenidos del backend de Spring Boot.
+Servicio FastAPI con CrewAI para conversación general y consultas de Green Move. Las
+respuestas sobre datos operativos utilizan fuentes reales del backend de Spring Boot.
 
 ## Requisitos
 
@@ -66,7 +66,7 @@ Ejemplo de respuesta:
 
 ```json
 {
-  "reply": "Respuesta basada en datos obtenidos del backend",
+  "reply": "Respuesta del agente",
   "sources_used": []
 }
 ```
@@ -81,6 +81,9 @@ Las herramientas requieren que `BACKEND_BASE_URL` esté configurada y devuelven 
 transparentes cuando el backend no está disponible o la configuración es incompleta.
 El cuerpo de chat (`user_id` y `role`) es contexto, no una credencial; el backend determina
 la identidad y los permisos a partir del JWT.
+Las preguntas generales pueden contestarse sin consultar el backend. Las preguntas sobre
+tarifas, viajes o métricas deben basarse en las fuentes disponibles y respetar los permisos
+del usuario; el agente no debe inventar datos del sistema.
 
 ## Seguridad
 

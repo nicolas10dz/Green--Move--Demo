@@ -1,12 +1,931 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --gm-bg: #07110d;
+  --gm-surface: rgba(15, 29, 23, 0.9);
+  --gm-surface-raised: rgba(24, 43, 33, 0.88);
+  --gm-border: rgba(190, 220, 199, 0.14);
+  --gm-text: #f3f8f4;
+  --gm-muted: #a7b9ac;
+  --gm-green: #22c55e;
+  --gm-green-dark: #15803d;
+  --gm-danger: #f87171;
+}
+
 * {
   box-sizing: border-box;
 }
 
-html,
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--gm-bg);
+}
+
 body {
+  min-width: 320px;
+  min-height: 100vh;
   margin: 0;
-  padding: 0;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #f3f7f4;
-  color: #1f2937;
+  color: var(--gm-text);
+  background: var(--gm-bg);
+  font-family: inherit;
+}
+
+body::before {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  background:
+    linear-gradient(110deg, rgba(4, 17, 11, 0.96) 3%, rgba(5, 20, 12, 0.82) 48%, rgba(5, 15, 10, 0.64)),
+    url('/assets/green-move-road.webp') center 58% / cover no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+app-root {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: var(--gm-green);
+}
+
+button {
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(74, 222, 128, 0.72);
+  outline-offset: 3px;
+}
+
+app-root .auth-container {
+  min-height: 100vh;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: transparent !important;
+}
+
+app-root .auth-card {
+  position: relative;
+  width: min(100%, 440px);
+  padding: clamp(1.6rem, 5vw, 2.5rem);
+  overflow: hidden;
+  color: var(--gm-text);
+  background: linear-gradient(145deg, rgba(20, 38, 29, 0.96), rgba(8, 20, 14, 0.96)) !important;
+  border: 1px solid var(--gm-border) !important;
+  border-radius: 24px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.48), inset 0 1px rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(20px);
+}
+
+app-root .auth-card::before {
+  display: block;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 1rem;
+  background: url('/assets/green-move-logo.png') center / contain no-repeat;
+  content: '';
+  filter: drop-shadow(0 0 18px rgba(34, 197, 94, 0.25));
+}
+
+app-root .auth-card h1 {
+  margin: 0;
+  color: var(--gm-text);
+  font-size: clamp(1.8rem, 6vw, 2.25rem);
+  letter-spacing: -0.045em;
+  text-align: center;
+}
+
+app-root .auth-card .subtitle {
+  margin: 0.5rem 0 1.8rem;
+  color: var(--gm-muted);
+  line-height: 1.6;
+  text-align: center;
+}
+
+app-root .auth-card form {
+  gap: 0.85rem;
+}
+
+app-root .auth-card label {
+  margin-top: 0.25rem;
+  color: #d7e5da;
+  font-size: 0.88rem;
+}
+
+app-root .auth-card input,
+app-root .auth-card select,
+app-root .page-shell input:not([type='checkbox']),
+app-root .page-shell select,
+app-root .page-shell textarea {
+  min-height: 46px;
+  padding: 0.7rem 0.85rem;
+  color: var(--gm-text) !important;
+  background: rgba(5, 15, 10, 0.72) !important;
+  border: 1px solid var(--gm-border) !important;
+  border-radius: 11px;
+}
+
+app-root input::placeholder,
+app-root textarea::placeholder {
+  color: #829588;
+  opacity: 1;
+}
+
+app-root .auth-card input:focus,
+app-root .auth-card select:focus,
+app-root .page-shell input:focus,
+app-root .page-shell select:focus,
+app-root .page-shell textarea:focus {
+  border-color: rgba(74, 222, 128, 0.75);
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
+}
+
+app-root .auth-card button,
+app-root .page-shell button,
+app-root .home-shell .btn-logout {
+  min-height: 42px;
+  padding: 0.65rem 1rem;
+  color: #05210f !important;
+  font-weight: 750;
+  background: linear-gradient(135deg, #4ade80, #22c55e) !important;
+  border: 1px solid rgba(134, 239, 172, 0.5) !important;
+  border-radius: 11px;
+  box-shadow: 0 8px 24px rgba(34, 197, 94, 0.15);
+  cursor: pointer;
+}
+
+app-root .auth-card button {
+  min-height: 50px;
+  margin-top: 0.55rem;
+}
+
+app-root .auth-card button:hover:not(:disabled),
+app-root .page-shell button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #86efac, #4ade80) !important;
+  box-shadow: 0 10px 28px rgba(34, 197, 94, 0.25);
+  transform: translateY(-1px);
+}
+
+app-root button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+app-root .auth-card .footer-link {
+  margin-bottom: 0;
+  color: var(--gm-muted);
+}
+
+app-root .auth-card a,
+app-root .page-shell .back-link {
+  color: #86efac;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+app-root .auth-card a:hover,
+app-root .page-shell .back-link:hover {
+  color: #bbf7d0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+app-root .home-shell {
+  min-height: 100vh;
+  color: var(--gm-text);
+  background: transparent;
+}
+
+app-root .home-shell .topbar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding: 0.95rem clamp(1rem, 5vw, 4.5rem);
+  background: rgba(5, 17, 11, 0.78);
+  border-bottom: 1px solid var(--gm-border);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(18px);
+}
+
+app-root .home-shell .topbar h2 {
+  color: var(--gm-text);
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+
+app-root .home-shell .user-badge {
+  color: #a7f3c0;
+}
+
+app-root .home-shell .btn-logout {
+  color: var(--gm-text);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--gm-border);
+  box-shadow: none;
+}
+
+app-root .home-shell .content,
+app-root .page-shell {
+  width: min(100% - 2rem, 1120px);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3.25rem) 0;
+}
+
+app-root .home-shell .content h3,
+app-root .page-shell h2 {
+  color: var(--gm-text);
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+  letter-spacing: -0.045em;
+}
+
+app-root .home-shell .content h3 {
+  margin-bottom: 0.35rem;
+}
+
+app-root .home-shell .desc,
+app-root .page-shell .empty,
+app-root .page-shell .typing {
+  color: var(--gm-muted);
+}
+
+app-root .home-shell .cards-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 1rem;
+  margin-top: 1.8rem;
+}
+
+app-root .home-shell .nav-card {
+  position: relative;
+  min-height: 150px;
+  padding: 1.35rem;
+  color: var(--gm-text);
+  background: linear-gradient(145deg, rgba(20, 39, 29, 0.91), rgba(8, 20, 14, 0.9));
+  border: 1px solid var(--gm-border);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+app-root .home-shell .nav-card:hover {
+  border-color: rgba(74, 222, 128, 0.62);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28), 0 0 26px rgba(34, 197, 94, 0.09);
+  transform: translateY(-3px);
+}
+
+app-root .home-shell .nav-card strong {
+  color: #86efac;
+  font-size: 1.08rem;
+}
+
+app-root .home-shell .nav-card span {
+  color: var(--gm-muted);
+  line-height: 1.5;
+}
+
+app-root .home-shell .nav-card.highlight {
+  background: linear-gradient(135deg, rgba(20, 83, 45, 0.7), rgba(8, 20, 14, 0.94));
+  border-color: rgba(74, 222, 128, 0.4);
+}
+
+app-root .page-shell .page-header {
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+app-root .page-shell .page-header h2 {
+  margin-top: 0.5rem;
+}
+
+app-root .page-shell .card,
+app-root .page-shell .chat-box,
+app-root .page-shell .kpi-card {
+  color: var(--gm-text);
+  background: var(--gm-surface);
+  border: 1px solid var(--gm-border);
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.19);
+  backdrop-filter: blur(14px);
+}
+
+app-root .page-shell .card {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  margin-bottom: 1rem;
+}
+
+app-root .page-shell .card h3 {
+  margin-top: 0;
+  color: #e7f6eb;
+  font-size: 1.12rem;
+}
+
+app-root .page-shell .inline-form {
+  gap: 0.8rem;
+}
+
+app-root .page-shell .inline-form > input:not([type='checkbox']),
+app-root .page-shell .inline-form > select {
+  flex: 1 1 180px;
+}
+
+app-root .page-shell .small-input {
+  width: min(100%, 170px);
+}
+
+app-root .page-shell .btn-secondary {
+  color: var(--gm-text);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--gm-border);
+  box-shadow: none;
+}
+
+app-root .page-shell .btn-danger {
+  color: #fff1f2;
+  background: rgba(153, 27, 27, 0.8);
+  border-color: rgba(248, 113, 113, 0.35);
+  box-shadow: none;
+}
+
+app-root .page-shell .trip-item,
+app-root .page-shell .row,
+app-root .page-shell .status-row {
+  color: var(--gm-text);
+  background: rgba(255, 255, 255, 0.035);
+  border-color: var(--gm-border);
+  border-radius: 12px;
+}
+
+app-root .page-shell .trip-item {
+  padding: 1rem;
+}
+
+app-root .page-shell .trip-info span,
+app-root .page-shell .row p {
+  color: var(--gm-muted);
+}
+
+app-root .page-shell .trip-actions {
+  gap: 0.55rem;
+}
+
+app-root .page-shell .feedback {
+  padding: 0.9rem 1rem;
+  color: #dcfce7;
+  background: rgba(20, 83, 45, 0.7);
+  border: 1px solid rgba(74, 222, 128, 0.25);
+  border-radius: 12px;
+}
+
+app-root .page-shell .kpi-card {
+  background: linear-gradient(145deg, rgba(20, 39, 29, 0.94), rgba(8, 20, 14, 0.92));
+}
+
+app-root .page-shell .kpi-card span {
+  color: var(--gm-muted);
+}
+
+app-root .page-shell .kpi-card strong {
+  color: #86efac;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+app-root .page-shell .badge {
+  color: #d1d5db;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+app-root .page-shell .badge.active {
+  color: #dcfce7;
+  background: rgba(22, 101, 52, 0.75);
+}
+
+app-root .page-shell .chat-box {
+  padding: clamp(0.9rem, 3vw, 1.4rem);
+}
+
+app-root .page-shell .messages {
+  min-height: 300px;
+}
+
+app-root .page-shell .bubble.user {
+  color: #05210f;
+  background: linear-gradient(135deg, #4ade80, #22c55e);
+}
+
+app-root .page-shell .bubble.bot {
+  color: var(--gm-text);
+  background: var(--gm-surface-raised);
+  border: 1px solid var(--gm-border);
+}
+
+app-root .page-shell .sources {
+  color: var(--gm-muted);
+}
+
+app-root .landing-shell {
+  width: min(100% - 2rem, 1240px);
+  margin: 0 auto;
+  color: var(--gm-text);
+}
+
+app-root .landing-nav {
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  gap: 2rem;
+  border-bottom: 1px solid var(--gm-border);
+}
+
+app-root .landing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--gm-text);
+  font-size: 1.15rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+app-root .landing-brand img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+app-root .landing-brand strong {
+  color: #4ade80;
+}
+
+app-root .landing-links,
+app-root .landing-account {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+app-root .landing-links {
+  margin-left: auto;
+}
+
+app-root .landing-links a,
+app-root .landing-login,
+app-root .landing-secondary {
+  color: #d7e5da;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+app-root .landing-links a:hover,
+app-root .landing-login:hover,
+app-root .landing-secondary:hover {
+  color: #86efac;
+}
+
+app-root .landing-account {
+  gap: 1rem;
+}
+
+app-root .landing-register,
+app-root .landing-primary {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.7rem 1.15rem;
+  color: #062110;
+  background: #4ade80;
+  border: 1px solid #4ade80;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 750;
+  text-decoration: none;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+app-root .landing-register:hover,
+app-root .landing-primary:hover {
+  color: #04170b;
+  background: #86efac;
+  border-color: #86efac;
+  box-shadow: 0 8px 26px rgba(34, 197, 94, 0.2);
+  transform: translateY(-1px);
+}
+
+app-root .landing-hero {
+  display: grid;
+  min-height: 550px;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.92fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  padding: clamp(3rem, 7vw, 6rem) 0;
+}
+
+app-root .landing-copy {
+  max-width: 610px;
+}
+
+app-root .landing-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+  color: #a7f3c0;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+app-root .landing-eyebrow > span {
+  width: 8px;
+  height: 8px;
+  background: var(--gm-green);
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.8);
+}
+
+app-root .landing-copy h1 {
+  margin: 0;
+  color: #f3f8f4;
+  font-size: clamp(3rem, 6.7vw, 5.7rem);
+  font-weight: 750;
+  letter-spacing: -0.075em;
+  line-height: 0.99;
+}
+
+app-root .landing-copy h1 span {
+  color: #4ade80;
+}
+
+app-root .landing-intro {
+  max-width: 510px;
+  margin: 1.5rem 0 0;
+  color: #bdcbbf;
+  font-size: clamp(1rem, 1.5vw, 1.12rem);
+  line-height: 1.75;
+}
+
+app-root .landing-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+app-root .landing-primary {
+  min-height: 52px;
+  padding: 0.8rem 1.4rem;
+}
+
+app-root .landing-primary span {
+  font-size: 1.15rem;
+}
+
+app-root .landing-secondary {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid var(--gm-border);
+  border-radius: 999px;
+}
+
+app-root .landing-driver-note {
+  margin: 1.25rem 0 0;
+  color: #91a597;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+app-root .landing-visual {
+  position: relative;
+  min-height: 410px;
+  overflow: hidden;
+  background: #13251a;
+  border: 1px solid rgba(190, 220, 199, 0.2);
+  border-radius: 28px;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.35);
+}
+
+app-root .landing-visual::after {
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(180deg, transparent, rgba(4, 15, 9, 0.78));
+  content: '';
+}
+
+app-root .landing-visual > img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  inset: 0;
+}
+
+app-root .landing-visual-caption {
+  position: absolute;
+  z-index: 1;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  left: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem;
+  color: var(--gm-text);
+  background: rgba(8, 20, 14, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+}
+
+app-root .landing-caption-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #05210f;
+  background: #4ade80;
+  border-radius: 13px;
+  font-size: 1.3rem;
+}
+
+app-root .landing-visual-caption strong,
+app-root .landing-visual-caption small {
+  display: block;
+}
+
+app-root .landing-visual-caption small {
+  margin-top: 0.25rem;
+  color: #b6c7ba;
+  line-height: 1.4;
+}
+
+app-root .landing-steps {
+  padding: 1rem 0 clamp(3.5rem, 7vw, 6rem);
+}
+
+app-root .landing-section-heading {
+  max-width: 630px;
+  margin-bottom: 1.6rem;
+}
+
+app-root .landing-section-heading h2,
+app-root .landing-bottom h2 {
+  margin: 0;
+  color: #f3f8f4;
+  font-size: clamp(1.7rem, 3.5vw, 2.5rem);
+  letter-spacing: -0.05em;
+}
+
+app-root .landing-step-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+app-root .landing-step {
+  min-height: 185px;
+  padding: 1.4rem;
+  background: linear-gradient(145deg, rgba(20, 39, 29, 0.88), rgba(8, 20, 14, 0.83));
+  border: 1px solid var(--gm-border);
+  border-radius: 18px;
+}
+
+app-root .landing-step-number {
+  color: #4ade80;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+app-root .landing-step h3 {
+  margin: 1.2rem 0 0.45rem;
+  color: var(--gm-text);
+  font-size: 1.15rem;
+}
+
+app-root .landing-step p {
+  margin: 0;
+  color: var(--gm-muted);
+  line-height: 1.6;
+}
+
+app-root .landing-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.4rem, 4vw, 2.4rem);
+  background: linear-gradient(105deg, rgba(20, 83, 45, 0.65), rgba(8, 20, 14, 0.88));
+  border: 1px solid rgba(74, 222, 128, 0.23);
+  border-radius: 22px;
+}
+
+app-root .landing-bottom .landing-eyebrow {
+  margin-bottom: 0.55rem;
+}
+
+app-root .landing-bottom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+app-root .landing-footer {
+  display: flex;
+  min-height: 100px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #91a597;
+  font-size: 0.86rem;
+}
+
+app-root .landing-footer .landing-brand {
+  color: var(--gm-text);
+}
+
+@media (max-width: 640px) {
+  body::before {
+    background:
+      linear-gradient(110deg, rgba(4, 17, 11, 0.95), rgba(5, 20, 12, 0.84)),
+      url('/assets/green-move-road.webp') center / cover no-repeat;
+  }
+
+  app-root .home-shell .topbar {
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+  }
+
+  app-root .home-shell .topbar > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  app-root .home-shell .content,
+  app-root .page-shell {
+    width: min(100% - 1.25rem, 1120px);
+    padding-top: 1.4rem;
+    padding-bottom: 1.8rem;
+  }
+
+  app-root .page-shell .page-header {
+    align-items: flex-start;
+  }
+
+  app-root .page-shell .trip-item,
+  app-root .page-shell .row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  app-root .page-shell .trip-actions {
+    width: 100%;
+  }
+
+  app-root .page-shell .trip-actions > input,
+  app-root .page-shell .trip-actions > select {
+    flex: 1 1 140px;
+  }
+
+  app-root .page-shell .chat-form {
+    flex-direction: column;
+  }
+
+  app-root .page-shell .chat-form button {
+    width: 100%;
+  }
+
+  app-root .landing-shell {
+    width: min(100% - 1.25rem, 1240px);
+  }
+
+  app-root .landing-nav {
+    min-height: 72px;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.7rem 0;
+  }
+
+  app-root .landing-brand {
+    font-size: 1rem;
+  }
+
+  app-root .landing-brand img {
+    width: 34px;
+    height: 34px;
+  }
+
+  app-root .landing-links {
+    display: none;
+  }
+
+  app-root .landing-account {
+    gap: 0.75rem;
+    margin-left: auto;
+  }
+
+  app-root .landing-login,
+  app-root .landing-register {
+    font-size: 0.82rem;
+  }
+
+  app-root .landing-register {
+    min-height: 40px;
+    padding: 0.55rem 0.85rem;
+  }
+
+  app-root .landing-hero {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 3.1rem 0 2.5rem;
+  }
+
+  app-root .landing-copy h1 {
+    font-size: clamp(2.8rem, 13vw, 4.2rem);
+  }
+
+  app-root .landing-visual {
+    min-height: 300px;
+    border-radius: 22px;
+  }
+
+  app-root .landing-step-grid {
+    grid-template-columns: 1fr;
+  }
+
+  app-root .landing-step {
+    min-height: 0;
+  }
+
+  app-root .landing-step h3 {
+    margin-top: 0.8rem;
+  }
+
+  app-root .landing-bottom,
+  app-root .landing-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  app-root .landing-bottom-actions {
+    width: 100%;
+  }
+
+  app-root .landing-bottom-actions > a {
+    flex: 1 1 auto;
+  }
+
+  app-root .landing-footer {
+    justify-content: center;
+    padding: 1.5rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

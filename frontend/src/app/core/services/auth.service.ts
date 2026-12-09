@@ -4,9 +4,10 @@ import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
-  AuthResponse,
   LoginRequest,
+  LoginResponse,
   RegisterRequest,
+  RegisterResponse,
   User,
   UserRole,
 } from '../models/user.model';
@@ -22,16 +23,14 @@ export class AuthService {
 
   currentUser = signal<User | null>(this.readStoredUser());
 
-  login(payload: LoginRequest) {
-    return this.http.post<AuthResponse>(`${this.baseUrl}/auth/login`, payload).pipe(
-      tap((res) => this.saveSession(res))
-    );
-  }
-
   register(payload: RegisterRequest) {
-    return this.http
-      .post<AuthResponse>(`${this.baseUrl}/auth/register`, payload)
-      .pipe(tap((res) => this.saveSession(res)));
+    return this.http.post<RegisterResponse>(`${this.baseUrl}/auth/register`, {
+      nombre: payload.nombre,
+      correo: payload.email,
+      telefono: payload.telefono,
+      contrasena: payload.password,
+      rol: payload.rol.toLowerCase(),
+    });
   }
 
   logout(): void {
@@ -54,16 +53,41 @@ export class AuthService {
     return Boolean(user && roles.includes(user.rol));
   }
 
-  private saveSession(res: AuthResponse): void {
+  login(payload: LoginRequest) {
+    return this.http
+      .post<LoginResponse>(`${this.baseUrl}/auth/login`, {
+        correo: payload.email,
+        contrasena: payload.password,
+      })
+      .pipe(tap((res) => this.saveSession(res.jwt, payload.email)));
+  }
+
+  private saveSession(token: string, email: string): void {
+    const payload = this.decodeToken(token);
+    const role = payload.rol.toUpperCase() as UserRole;
     const user: User = {
-      id: res.id,
-      nombre: res.nombre,
-      email: this.currentUser()?.email ?? '',
-      rol: res.rol,
+      id: payload.userId,
+      nombre: payload.name ?? '',
+      email,
+      rol: role,
     };
-    localStorage.setItem(TOKEN_KEY, res.token);
+    localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     this.currentUser.set(user);
+  }
+
+  private decodeToken(token: string): {
+    userId: number;
+    name: string;
+    rol: UserRole;
+  } {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64)) as {
+      userId: number;
+      name: string;
+      rol: UserRole;
+    };
+    return payload;
   }
 
   private readStoredUser(): User | null {

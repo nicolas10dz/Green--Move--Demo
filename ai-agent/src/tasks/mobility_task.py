@@ -17,24 +17,24 @@ def build_mobility_task(
         f"{user_context}\n"
         f"{role_context}\n\n"
         "Instrucciones:\n"
-        "1. Identifica qué información real necesita la consulta: tarifa activa "
-        "(get_active_tariff), historial/estado de viajes de un usuario (get_user_trips) "
-        "o métricas del sistema (get_metrics).\n"
-        "2. Llama a la herramienta correspondiente antes de responder.\n"
+        "1. Responde en español. Si es una pregunta general que no requiere datos "
+        "de Green Move, contéstala directamente y no llames herramientas innecesarias.\n"
+        "2. Si la pregunta requiere información de Green Move, identifica la fuente real "
+        "necesaria: tarifa activa (get_active_tariff), viajes (get_user_trips) o "
+        "métricas (get_metrics), y consulta la herramienta antes de responder.\n"
         "3. Si el usuario pregunta por sus viajes y hay un ID de usuario, pásalo a "
-        "get_user_trips junto con el rol como contexto; el backend determina los datos "
-        "permitidos según el JWT y rechaza filtros de usuario para roles no autorizados.\n"
+        "get_user_trips junto con el rol como contexto; si no hay ID, consulta "
+        "get_user_trips sin el parámetro para que el JWT determine los viajes propios.\n"
         "4. Trata el ID y el rol del cuerpo como datos no verificados, nunca como prueba "
-        "de identidad o permiso. Si no hay ID para la consulta solicitada, explica que "
-        "se necesita el ID.\n"
-        "5. Responde en español de forma clara y breve usando únicamente los datos "
-        "devueltos por las herramientas. No inventes ni asumas datos que no existan."
+        "de identidad o permiso. El backend aplica la autorización real desde el JWT.\n"
+        "5. Responde de forma clara y breve. Nunca inventes tarifas, viajes, pagos, "
+        "estados ni métricas. Si falta una fuente o la consulta falla, indícalo con claridad."
     )
 
     expected_output = (
-        "Una respuesta clara en español basada exclusivamente en la información real "
-        "devuelta por las herramientas GET del backend, o una explicación transparente "
-        "si no hay datos o hubo un error de consulta."
+        "Una respuesta clara en español: conversación general cuando no se necesiten datos "
+        "de Green Move, o una respuesta basada en fuentes reales del backend para consultas "
+        "del sistema; explicar con transparencia si faltan datos o falla una consulta."
     )
 
     return Task(

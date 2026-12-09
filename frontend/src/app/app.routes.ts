@@ -6,7 +6,10 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'login',
+    loadComponent: () =>
+      import('./features/public-home/public-home.component').then(
+        (m) => m.PublicHomeComponent
+      ),
   },
   {
     path: 'login',

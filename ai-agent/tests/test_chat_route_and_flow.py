@@ -13,6 +13,7 @@ from src.backend_http import build_backend_headers
 from src.flows.mobility_flow import MobilityChatFlow
 from src.main import app
 from src.schemas.chat_schema import ChatRequest
+from src.tasks.mobility_task import build_mobility_task
 from src.tool_usage import record_tool_usage
 
 
@@ -97,6 +98,32 @@ class MobilityFlowTests(unittest.TestCase):
         )
         crew_class.assert_called_once()
         crew.kickoff.assert_called_once()
+
+    def test_task_allows_general_conversation_without_system_tools(self):
+        with patch("src.tasks.mobility_task.Task") as task_class:
+            build_mobility_task(
+                agent=MagicMock(),
+                message="¿Cómo puedo organizar mejor mi día?",
+            )
+        description = task_class.call_args.kwargs["description"]
+        expected_output = task_class.call_args.kwargs["expected_output"]
+
+        self.assertIn("no llames herramientas innecesarias", description)
+        self.assertIn("conversación general", expected_output)
+        self.assertNotIn("Llama a la herramienta correspondiente antes de responder", description)
+
+    def test_task_requires_real_sources_for_green_move_data(self):
+        with patch("src.tasks.mobility_task.Task") as task_class:
+            build_mobility_task(
+                agent=MagicMock(),
+                message="¿Cuál es mi tarifa activa?",
+                user_id=1,
+                role="PASAJERO",
+            )
+        description = task_class.call_args.kwargs["description"]
+
+        self.assertIn("consulta la herramienta antes de responder", description)
+        self.assertIn("Nunca inventes tarifas", description)
 
 
 if __name__ == "__main__":
