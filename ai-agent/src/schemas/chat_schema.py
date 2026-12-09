@@ -1,5 +1,5 @@
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class ChatRequest(BaseModel):
@@ -18,6 +18,20 @@ class ChatRequest(BaseModel):
         default=None,
         description="Rol del usuario autenticado: PASAJERO, CONDUCTOR o ADMINISTRADOR.",
     )
+
+    @field_validator("message")
+    @classmethod
+    def validate_message(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("El mensaje no puede estar vacío.")
+        return value.strip()
+
+    @field_validator("user_id")
+    @classmethod
+    def validate_user_id(cls, value: Optional[int]) -> Optional[int]:
+        if value is not None and value <= 0:
+            raise ValueError("El user_id debe ser mayor que 0.")
+        return value
 
 
 class ChatResponse(BaseModel):

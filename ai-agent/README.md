@@ -28,8 +28,13 @@ Completa `.env` sin subir credenciales ni valores privados al repositorio.
 - `LLM_API_KEY`: credencial del proveedor del modelo.
 - `LLM_MODEL`: identificador del modelo utilizado por CrewAI.
 - `BACKEND_BASE_URL`: URL base accesible del backend de Spring Boot.
-- `BACKEND_SERVICE_TOKEN`: token opcional para autenticación entre servicios.
 - `PORT`: puerto del servidor FastAPI. El valor predeterminado es `8000`.
+
+`POST /chat` requiere el JWT del usuario en el header `Authorization: Bearer ...`. El
+interceptor de Angular lo envía y el agente lo reenvía al backend para que Spring Boot
+aplique sus permisos. El agente no usa credenciales de servidor como respaldo. Las
+métricas requieren rol administrador. Los viajes se filtran según la identidad del JWT;
+el filtro `idUsuario` solo está permitido para administradores.
 
 ## Ejecución
 
@@ -69,20 +74,34 @@ Ejemplo de respuesta:
 ## Herramientas
 
 - `get_active_tariff`: consulta la tarifa activa.
-- `get_user_trips`: consulta viajes por `user_id`.
+- `get_user_trips`: consulta los viajes permitidos para la identidad autenticada.
 - `get_metrics`: consulta métricas generales.
 
 Las herramientas requieren que `BACKEND_BASE_URL` esté configurada y devuelven errores
 transparentes cuando el backend no está disponible o la configuración es incompleta.
+El cuerpo de chat (`user_id` y `role`) es contexto, no una credencial; el backend determina
+la identidad y los permisos a partir del JWT.
 
 ## Seguridad
 
 - No confirmar `.env`.
 - No incluir claves reales en ejemplos, código, documentación o commits.
-- Mantener `BACKEND_SERVICE_TOKEN` vacío si el backend no requiere autenticación.
+- Enviar el JWT del usuario en el header Bearer; no configurar credenciales privilegiadas
+  del backend dentro del agente.
 
 ## Estado y pendientes
 
-El agente y sus componentes principales están implementados. Antes de considerarlo
-integrado, es necesario validar las herramientas contra el backend real, ejecutar pruebas
-automatizadas y conectar el servicio desde Angular.
+La integración Angular y las pruebas unitarias del agente están implementadas. Las
+pruebas validan las rutas reales, los filtros permitidos, el reenvío del JWT, el flujo y
+las fuentes reportadas.
+
+Ejecuta las pruebas desde la raíz del repositorio:
+
+```powershell
+cd ai-agent
+python -m unittest discover -s tests -v
+```
+
+Para validar la integración de extremo a extremo, ejecuta Spring Boot conectado a la base
+de datos y llama `/chat` con un JWT válido. La prueba en vivo no se sustituye con las
+pruebas unitarias. `GET /health` permanece público.
