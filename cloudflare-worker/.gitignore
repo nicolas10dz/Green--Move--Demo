@@ -1,0 +1,6 @@
+# Secretos locales de wrangler dev (SENDGRID_API_KEY y WORKER_API_KEY)
+.dev.vars
+.dev.vars.*
+
+# Archivos generados por wrangler
+.wrangler/
